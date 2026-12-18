@@ -1,0 +1,62 @@
+    if name == "" then name = "Mystery Gift" end
+    local recipient = giftRecipient.Text
+    if recipient == "" then recipient = "Not specified" end
+    table.insert(gifts, {name=name, recipient=recipient})
+    giftName.Text = ""
+    giftRecipient.Text = ""
+    renderGifts()
+    status.Text = "LOCAL GIFT CREATED"
+end)
+
+-- Diamond page
+pageTitle(diamondsPage, "Diamond Display", "Changes the number shown in this overlay only.")
+local diamondBox = input(diamondsPage, "Enter displayed diamond amount", UDim2.fromOffset(260,42), UDim2.fromOffset(0,75), tostring(fakeDiamonds))
+local diamondPreview = text(diamondsPage, "💎  404,000", UDim2.new(1,0,0,55), UDim2.fromOffset(0,135), 26, C.blue)
+local function formatNumber(n)
+    local s = tostring(math.floor(n))
+    local formatted = s
+    while true do
+        local result, count = string.gsub(formatted, "^(-?%d+)(%d%d%d)", "%1,%2")
+        formatted = result
+        if count == 0 then break end
+    end
+    return formatted
+end
+btn(diamondsPage, "Apply Display Amount", UDim2.fromOffset(190,40), UDim2.fromOffset(0,205), C.blue, function()
+    local n = tonumber(diamondBox.Text)
+    if not n or n < 0 then
+        diamondPreview.Text = "Enter a valid positive number"
+        diamondPreview.TextColor3 = C.red
+        return
+    end
+    fakeDiamonds = math.floor(n)
+    diamondPreview.Text = "💎  " .. formatNumber(fakeDiamonds)
+    diamondPreview.TextColor3 = C.blue
+    diamondHeader.Text = "💎  " .. formatNumber(fakeDiamonds)
+    status.Text = "DISPLAY UPDATED"
+end)
+btn(diamondsPage, "Reset Display", UDim2.fromOffset(140,40), UDim2.fromOffset(202,205), C.purple, function()
+    fakeDiamonds = 404000
+    diamondBox.Text = tostring(fakeDiamonds)
+    diamondPreview.Text = "💎  " .. formatNumber(fakeDiamonds)
+    diamondHeader.Text = "💎  " .. formatNumber(fakeDiamonds)
+end)
+text(diamondsPage, "This does not change your real PS99 diamond balance.", UDim2.new(1,0,0,35), UDim2.fromOffset(0,265), 11, C.muted)
+
+-- Bottom note and keyboard toggle
+local footer = text(main, "VISUAL SIMULATOR • LOCAL ONLY", UDim2.fromOffset(260,18), UDim2.new(1,-275,1,-22), 9, C.muted, Enum.TextXAlignment.Right)
+
+UserInputService.InputBegan:Connect(function(key, processed)
+    if processed then return end
+    if key.KeyCode == Enum.KeyCode.RightShift then
+        main.Visible = not main.Visible
+    end
+end)
+
+renderInventory()
+renderCatalog()
+renderGifts()
+show("Inventory")
+
+print("[PS99 Visual Overlay] Loaded. Press RightShift to toggle.")
+
